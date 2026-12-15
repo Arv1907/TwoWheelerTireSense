@@ -127,7 +127,20 @@ public class MainActivity extends Activity implements TpmsAdvertisementReceiver.
   LinearLayout header=col();header.setPadding(dp(10),dp(5),dp(10),dp(3));add(root,header);
   LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);add(header,bar);
   ImageButton menu=new ImageButton(this);menu.setImageResource(R.drawable.ic_menu);menu.setBackgroundColor(0x00000000);menu.setContentDescription("Open navigation menu");bar.addView(menu,new LinearLayout.LayoutParams(dp(48),dp(48)));
-  menu.setOnClickListener(v->{PopupMenu pop=new PopupMenu(this,menu);String[] titles={"Dashboard","Tire Filling Assistant","BLE Data","Settings"};for(int i=0;i<4;i++)pop.getMenu().add(0,i,i,titles[i]);pop.setOnMenuItemClickListener(item->{tab=item.getItemId();render();return true;});pop.show();});
+  menu.setOnClickListener(v->{
+     PopupMenu pop=new PopupMenu(this,menu);
+     String[] titles={"Dashboard","Tire Filling Assistant","BLE Data","Settings","Minimize","Exit"};
+     for(int i=0;i<titles.length;i++)pop.getMenu().add(0,i,i,titles[i]);
+     pop.setOnMenuItemClickListener(item->{
+      int action=item.getItemId();
+      if(action==4){moveTaskToBack(true);return true;}
+      if(action==5){new AlertDialog.Builder(this).setTitle("Exit TireSense?")
+       .setMessage("Stop BLE scanning and close the app?")
+       .setNegativeButton("Cancel",null)
+       .setPositiveButton("Exit",(dialog,which)->{stopScan();finishAffinity();}).show();return true;}
+      tab=action;render();return true;
+     });pop.show();
+    });
   ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.aumovio_logo);logo.setScaleType(ImageView.ScaleType.FIT_START);logo.setAdjustViewBounds(true);bar.addView(logo,new LinearLayout.LayoutParams(0,dp(44),1));
   TextView appTitle=text("TireSense",17,true);appTitle.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);bar.addView(appTitle,new LinearLayout.LayoutParams(-2,dp(44)));
   LinearLayout statusRow=new LinearLayout(this);statusRow.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);add(header,statusRow);
